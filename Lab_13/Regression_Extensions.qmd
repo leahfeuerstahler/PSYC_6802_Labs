@@ -14,7 +14,7 @@ library(performance)
 
 ## Overview
 
-Functions for logistic regression: 
+**Functions for logistic regression**: 
 
 * `glm(DV ~ IV1 + IV2 + ..., dat, family = binomial)`: fit the logistic regression model
 * `coef(glm())` or `summary(glm())$coefficients`: extract coefficients for a glm model
@@ -23,7 +23,9 @@ Functions for logistic regression:
 * `anova(glm1, test = "LRT")`: likelihood ratio test comparing `glm1` to the null model
 * `anova(glm1, glm2, test = "LRT")`: likelihood ratio test comparing `glm1` to `glm2` (where one model is a subset of the other model) 
 
-Function for multilevel regression:
+## Overview
+
+**Function for multilevel regression**:
 
 * `lmer(DV ~ CV + (1 | ID), dat)`
   
@@ -38,7 +40,7 @@ Function for multilevel regression:
 
 ## Data For Today
 
-Today, we will try to predict volunteerism from personality characteristics. 
+To illustrate logistic regression, we will predict volunteerism from personality characteristics. 
 
 ```{r}
 data("Cowles", package = "carData")
@@ -54,8 +56,7 @@ We might first calculate summary statistics for each group (volunteer vs. not):
 
 ```{r}
 Cowles %>% group_by(volunteer, sex) %>% 
-  summarize(n(), 
-            mean(neuroticism), 
+  summarize(n(), mean(neuroticism), 
             mean(extraversion), .groups = "keep")
 ```
 
@@ -86,19 +87,17 @@ $\hat{P}(volunteer) = \frac{1}{1+\exp(-(-1.14 + .07Extraversion))}$
 
 * .07 is the increase in logit (predicted log odds of volunteering) for a one-point increase in Extraversion score
 
-## Coefficient interpretations
+## Coefficient Interpretations
 
 * .07 is the increase in logit (predicted log odds of volunteering) for a one-point increase in Extraversion score
-
-Or
 
 ```{r}
 exp(.07)
 ```
 
-* For a one unit increase in Extraversion, volunteering becomes $exp(0.07) = 1.07$ times as likely. 
+* For a one unit increase in Extraversion, volunteering becomes $\exp(0.07) = 1.07$ times as likely. 
 
-Sometimes $exp(0.07) = 1.07$ might also be written as $e^{0.07} = 1.07$
+$\exp(0.07) = 1.07$ can also be written as $e^{0.07} = 1.07$
 
 ## Classification Accuracy
 
@@ -120,12 +119,15 @@ We get around 59% accuracy which is not great. Extraversion may not be very info
 
 ## Model Comparison
 
-
 To test whether extraversion has "predictive power" associated with it, we conduct a likelihood ratio test comparing `glm1` to the null model (a model with only an intercept).
 
-```{r}
+```{r eval = FALSE}
 anova(glm1, test = "LRT")
+```
 
+```{r echo = FALSE}
+tmp <- capture.output(anova(glm1, test = "LRT"))
+cat(tmp[10:14], sep = "\n")
 ```
 
 Here, we reject the null hypothesis that the null model fits as well as the model with extraversion. Therefore, we retain the model with extraversion as a predictor: $\chi^2(dif, 1) = 22.022, p < .001$.
@@ -171,9 +173,9 @@ Long data is usually preferred for data analysis
 
 * Some exceptions, such as for certain types of plots
 
-## Dataset 1: Stroop Effect
+## New Data: Stroop Effect
 
-We'll begin by working through the Stroop Effect data from lecture. Remember that this dataset gives the proportion of correct responses for three different levels of contingency between words and colors.
+We'll continue by working through the Stroop Effect data from lecture. Remember that this dataset gives the proportion of correct responses for three different levels of contingency between words and colors.
 
 ```{r}
 library(readxl)
@@ -254,15 +256,23 @@ For now, this model doesn't account for the effect of `Contingency` level . It o
 
 ## Fitting multilevel models with `lmer`
 
-```{r echo = FALSE}
+::: {.panel-tabset}
+
+## Full Model Output
+
+```{r}
 summary(mod)
 ```
+
+## Key Numeric Results
 
 * $\hat{\psi} = .013775$: estimated variance of the subject means (intercepts)
 
 * $\hat{\theta} = .001966$: estimated residual (within-subject) variance
 
 * $\hat{\beta}_0 = .344523$: estimated overall proportion of errors
+
+:::
 
 ## Intraclass Correlation Coefficient
 
@@ -302,18 +312,21 @@ Next, let's add a fixed effect of `Contingency`. Similar to other regression coe
 
 ```{r}
 mod2 <- lmer(PropError ~ Contingency + (1 | Subject), dat_long)
+```
+
+::: {.panel-tabset}
+
+## Full Model Output
+
+```{r}
 print(mod2, ranef.comp = "Variance")
 ```
 
-::: columns
-:::: column
+## Key Numeric Results
 
 * $\hat{\psi} = 0.013831$: estimated variance of the subject means (intercepts)
 
 * $\hat{\theta} = 0.001796$: estimated residual (within-subject) variance
-
-::::
-:::: column
 
 * $\hat{\beta}_0 = 0.33118$: estimated error proportion at high contingency
 
@@ -321,7 +334,6 @@ print(mod2, ranef.comp = "Variance")
 
 * $\hat{\beta}_2 = 0.01345$: estimated increase in error rate for medium vs. high contingency
 
-::::
 :::
 
 ## Residual Intraclass Correlation
@@ -336,7 +348,7 @@ icc(mod2) # we want adjusted ICC here
 
 After accounting for the different trial types, 88.5% of the remaining variance is associated with individual mean differences.
 
-## Likelihood Ratio Test to Compare Models
+## Comparing Models {.smaller}
 
 The `anova` function will compare two competing models (fit to the same data) via a number of measures, including the likelihood ratio test. 
 
@@ -344,6 +356,4 @@ The `anova` function will compare two competing models (fit to the same data) vi
 anova(mod, mod2)
 ```
 
-These results show significantly better fit for the model that includes `Contingency` as a covariate. There are 2 degrees of freedom for this test, associated with the 2 added dummy variables associated with the 3-category covariate in `mod2`.
-
-$\Delta \chi^2 (2) = 44.85, p < .001$
+These results show significantly better fit for the model that includes `Contingency` as a covariate. There are 2 degrees of freedom for this test, associated with the 2 added dummy variables associated with the 3-category covariate in `mod2`: $\Delta \chi^2 (2) = 44.85, p < .001$
