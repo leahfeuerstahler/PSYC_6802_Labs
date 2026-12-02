@@ -248,7 +248,7 @@ cfa_res <- cfa(model = mod,
 Because CFA is typically run on covariance matrices, we want to standardize the results to ease interpretation. This can be done with the `standardizedSolution()` function. The output is very long and shown on the next slide. Note the following:
 
 * terms separated by "=~" indicate standardized factor loadings
-* terms separated by "~~" indicate either residual variances (for Panas items), factor variances (equal to 1), or the correlation between factors
+* terms separated by "\~\~" indicate either residual variances (for Panas items), factor variances (equal to 1), or the correlation between factors
 * estimated parameters are given in the "est.std" column
 * everything to the right of the "est.std" column is a hypothesis test of the parameter against the "nil" hypothesis that the parameter is 0 in the population
 
